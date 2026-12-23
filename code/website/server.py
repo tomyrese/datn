@@ -26,10 +26,13 @@ from socketserver import ThreadingMixIn
 class PiSpeakerTTS:
     """Phát giọng nói tiếng Việt trực tiếp qua loa gắn trên Raspberry Pi 4 (không phát ở trình duyệt khách)."""
 
-    def __init__(self):
+    def __init__(self, speed=1.22, edge_voice="vi-VN-NamMinhNeural", edge_rate="+18%"):
         self._lock = threading.Lock()
         self._gen = 0
         self._proc = None
+        self._speed = float(os.environ.get("PI_TTS_SPEED", str(speed)))
+        self._edge_voice = os.environ.get("PI_TTS_VOICE", edge_voice)
+        self._edge_rate = os.environ.get("PI_TTS_RATE", edge_rate)
 
     @staticmethod
     def _clean_text(text):
@@ -76,16 +79,29 @@ class PiSpeakerTTS:
                     pass
         self._proc = None
 
-    def _play_file(self, mp3_path, my_gen):
+    def _play_file(self, mp3_path, my_gen, apply_speed=True):
         players = []
+        spd = f"{self._speed:.2f}"
+        if shutil.which("mpv"):
+            cmd = ["mpv", "--no-video", "--really-quiet"]
+            if apply_speed and abs(self._speed - 1.0) > 0.02:
+                cmd.append(f"--speed={spd}")
+            cmd.append(mp3_path)
+            players.append(cmd)
+        if shutil.which("ffplay"):
+            cmd = ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet"]
+            if apply_speed and abs(self._speed - 1.0) > 0.02:
+                cmd.extend(["-af", f"atempo={spd}"])
+            cmd.append(mp3_path)
+            players.append(cmd)
         if shutil.which("mpg123"):
             players.append(["mpg123", "-q", mp3_path])
-        if shutil.which("ffplay"):
-            players.append(["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", mp3_path])
         if shutil.which("cvlc"):
-            players.append(["cvlc", "--play-and-exit", "--quiet", mp3_path])
-        if shutil.which("mpv"):
-            players.append(["mpv", "--no-video", "--really-quiet", mp3_path])
+            cmd = ["cvlc", "--play-and-exit", "--quiet"]
+            if apply_speed and abs(self._speed - 1.0) > 0.02:
+                cmd.append(f"--rate={spd}")
+            cmd.append(mp3_path)
+            players.append(cmd)
 
         for cmd in players:
             with self._lock:
@@ -123,7 +139,48 @@ class PiSpeakerTTS:
         except Exception:
             return False
 
+    def _speak_edge_tts(self, text, my_gen):
+        """Ưu tiên giọng nam Việt Neural (edge-tts, miễn phí, không cần API key) nếu đã cài."""
+        edge_bin = shutil.which("edge-tts")
+        if not edge_bin:
+            return False
+        fd, path = tempfile.mkstemp(prefix="robi_edge_", suffix=".mp3")
+        os.close(fd)
+        try:
+            with self._lock:
+                if my_gen != self._gen:
+                    return True
+                self._proc = subprocess.Popen(
+                    [
+                        edge_bin,
+                        "--voice", self._edge_voice,
+                        f"--rate={self._edge_rate}",
+                        "--text", text,
+                        "--write-media", path,
+                    ],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+                proc = self._proc
+            proc.wait()
+            with self._lock:
+                if self._proc is proc:
+                    self._proc = None
+                if my_gen != self._gen:
+                    return True
+            if proc.returncode == 0 and os.path.exists(path) and os.path.getsize(path) > 0:
+                return self._play_file(path, my_gen, apply_speed=False)
+            return False
+        except Exception:
+            return False
+        finally:
+            try:
+                os.remove(path)
+            except Exception:
+                pass
+
     def _speak_offline(self, text, my_gen):
+        espeak_speed = str(int(round(145 * self._speed)))
         for tool in ("espeak-ng", "espeak"):
             if shutil.which(tool):
                 with self._lock:
@@ -131,7 +188,7 @@ class PiSpeakerTTS:
                         return True
                     try:
                         self._proc = subprocess.Popen(
-                            [tool, "-v", "vi", "-s", "145", text],
+                            [tool, "-v", "vi", "-s", espeak_speed, text],
                             stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL,
                         )
@@ -146,6 +203,9 @@ class PiSpeakerTTS:
         return False
 
     def _run_worker(self, text, my_gen):
+        if self._speak_edge_tts(text, my_gen):
+            return
+
         chunks = self._split_chunks(text)
         played_any = False
         tmp_files = []
@@ -165,7 +225,7 @@ class PiSpeakerTTS:
                     with open(path, "wb") as f:
                         f.write(audio)
                     tmp_files.append(path)
-                    if self._play_file(path, my_gen):
+                    if self._play_file(path, my_gen, apply_speed=True):
                         played_any = True
                     else:
                         break
