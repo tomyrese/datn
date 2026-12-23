@@ -223,9 +223,12 @@ class PiSpeakerTTS:
             return None, ""
 
     def _speak_edge_tts(self, text, my_gen):
-        """Ưu tiên cache MP3 có sẵn hoặc gọi in-process edge-tts (timeout 3.5s) để tránh delay kéo dài."""
+        """Chỉ dùng 1 giọng nam Việt Neural duy nhất (vi-VN-NamMinhNeural qua edge-tts)."""
         t0 = time.monotonic()
-        cpath, src = self._synthesize_edge_to_cache(text, timeout_sec=3.5)
+        cpath, src = self._synthesize_edge_to_cache(text, timeout_sec=8.0)
+        if not cpath:
+            # Thử lại 1 lần ngắn nếu mạng chập chờn
+            cpath, src = self._synthesize_edge_to_cache(text, timeout_sec=6.0)
         if not cpath:
             return False
         dt_ms = int((time.monotonic() - t0) * 1000)
@@ -236,7 +239,7 @@ class PiSpeakerTTS:
         return self._play_file(cpath, my_gen, apply_speed=False)
 
     def precache(self, phrases):
-        """Tạo sẵn cache MP3 ở nền khi khởi động server (nhường ưu tiên khi có câu cần phát trực tiếp)."""
+        """Tạo sẵn cache MP3 giọng nam edge-tts ở nền khi khởi động server."""
         def _job():
             for raw in phrases:
                 while getattr(self, "_busy_live", 0) > 0:
@@ -245,10 +248,7 @@ class PiSpeakerTTS:
                 if not cleaned:
                     continue
                 if self._edge_mod is not None or shutil.which("edge-tts"):
-                    self._synthesize_edge_to_cache(cleaned, timeout_sec=6.0)
-                else:
-                    for chunk in self._split_chunks(cleaned):
-                        self._synthesize_gtts_to_cache(chunk, timeout_sec=4.0)
+                    self._synthesize_edge_to_cache(cleaned, timeout_sec=8.0)
         threading.Thread(target=_job, daemon=True).start()
 
     def _speak_offline(self, text, my_gen):
@@ -285,33 +285,16 @@ class PiSpeakerTTS:
                 self._play_file(edge_cache, my_gen, apply_speed=False)
                 return
 
-            # 1. Thử edge-tts với timeout chặt 3.5s
+            # 1. Chỉ dùng duy nhất giọng nam edge-tts (vi-VN-NamMinhNeural), không nhảy sang giọng nữ Google TTS
             if self._speak_edge_tts(text, my_gen):
                 return
 
-            # 2. Fallback Google Translate TTS (có cache MP3, timeout 2.5s)
-            chunks = self._split_chunks(text)
-            played_any = False
-            for chunk in chunks:
-                with self._lock:
-                    if my_gen != self._gen:
-                        return
-                t0 = time.monotonic()
-                cpath, src = self._synthesize_gtts_to_cache(chunk, timeout_sec=2.5)
-                if not cpath:
-                    break
-                print(f"[TTS Pi4] {src} ({int((time.monotonic() - t0) * 1000)}ms)")
-                if self._play_file(cpath, my_gen, apply_speed=True):
-                    played_any = True
-                else:
-                    break
-
-            if not played_any:
-                with self._lock:
-                    if my_gen != self._gen:
-                        return
-                if not self._speak_offline(text, my_gen):
-                    print("[TTS Pi4] Chưa phát được âm thanh (cài mpv/mpg123 hoặc espeak-ng trên Pi 4).")
+            # 2. Chỉ fallback sang espeak-ng/espeak (giọng nam offline) khi hoàn toàn mất mạng
+            with self._lock:
+                if my_gen != self._gen:
+                    return
+            if not self._speak_offline(text, my_gen):
+                print("[TTS Pi4] Chưa phát được âm thanh (cài edge-tts và mpv/mpg123 trên Pi 4).")
         finally:
             self._busy_live = max(0, getattr(self, "_busy_live", 1) - 1)
 
