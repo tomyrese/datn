@@ -46,7 +46,7 @@ class PiSpeakerTTS:
         self._piper_length_scale = os.environ.get("PI_TTS_LENGTH_SCALE", "0.86")
         self._cache_dir = os.path.join(tempfile.gettempdir(), "robi_tts_cache")
         os.makedirs(self._cache_dir, exist_ok=True)
-        self._piper_dir = os.path.abspath(os.path.join(CURRENT_DIR, "..", "python", "models", "piper"))
+        self._piper_dir = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "python", "models", "piper"))
         self._piper_model = os.environ.get("PI_PIPER_MODEL", os.path.join(self._piper_dir, PIPER_MODEL_NAME))
         self._piper_bin = shutil.which("piper")
         self._piper_download_started = False
