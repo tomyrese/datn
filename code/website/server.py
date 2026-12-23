@@ -2134,6 +2134,50 @@ def shutdown_all():
                     pass
 
 
+def _get_lan_ip():
+    import socket
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except Exception:
+        return "127.0.0.1"
+
+
+def _ensure_self_signed_cert(lan_ip):
+    """Tạo chứng chỉ TLS tự ký (lưu ở /tmp/robi_ssl) để mở HTTPS :8443 cho Micro trên PC & điện thoại."""
+    ssl_dir = os.path.join(tempfile.gettempdir(), "robi_ssl")
+    os.makedirs(ssl_dir, exist_ok=True)
+    cert_file = os.path.join(ssl_dir, f"cert_{lan_ip.replace('.', '_')}.pem")
+    key_file = os.path.join(ssl_dir, f"key_{lan_ip.replace('.', '_')}.pem")
+    if os.path.exists(cert_file) and os.path.exists(key_file):
+        return cert_file, key_file
+
+    openssl_bin = shutil.which("openssl")
+    if not openssl_bin:
+        return None, None
+    san = f"DNS:localhost,IP:127.0.0.1,IP:{lan_ip}" if lan_ip != "127.0.0.1" else "DNS:localhost,IP:127.0.0.1"
+    try:
+        res = subprocess.run(
+            [
+                openssl_bin, "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+                "-keyout", key_file, "-out", cert_file,
+                "-days", "365", "-subj", "/CN=BeRobi",
+                "-addext", f"subjectAltName={san}",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=20,
+        )
+        if res.returncode == 0 and os.path.exists(cert_file) and os.path.exists(key_file):
+            return cert_file, key_file
+    except Exception as e:
+        print(f"[HTTPS] Không tạo được chứng chỉ tự ký: {e}")
+    return None, None
+
+
 def run_server(port=8080):
     global oled_manager
     if OledDisplayManager is not None:
@@ -2145,11 +2189,29 @@ def run_server(port=8080):
         )
         oled_manager.start()
 
-    server_address = ("", port)
-    httpd = ThreadedHTTPServer(server_address, RobiServerHandler)
+    lan_ip = _get_lan_ip()
+    https_port = int(os.environ.get("ROBI_HTTPS_PORT", "8443"))
+    httpd = ThreadedHTTPServer(("", port), RobiServerHandler)
+
+    https_httpd = None
+    cert_file, key_file = _ensure_self_signed_cert(lan_ip)
+    if cert_file and key_file:
+        try:
+            import ssl
+            https_httpd = ThreadedHTTPServer(("", https_port), RobiServerHandler)
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            ctx.load_cert_chain(certfile=cert_file, keyfile=key_file)
+            https_httpd.socket = ctx.wrap_socket(https_httpd.socket, server_side=True)
+            threading.Thread(target=https_httpd.serve_forever, daemon=True).start()
+        except Exception as e:
+            print(f"[HTTPS] Chưa bật được HTTPS :{https_port}: {e}")
+            https_httpd = None
+
     print("=" * 65)
     print("✨ MÁY CHỦ BÉ ROBI - ROBOT PHỤC VỤ THÔNG MINH MEGAMALL")
-    print(f"🌐 Truy cập ngay tại: http://localhost:{port}")
+    print(f"🌐 HTTP  : http://{lan_ip}:{port}  (localhost:{port})")
+    if https_httpd is not None:
+        print(f"🔒 HTTPS : https://{lan_ip}:{https_port}/chat  (Hỗ trợ Micro trên PC & điện thoại)")
     print(f"📱 Các đường dẫn: /home, /nhan-hang, /map, /chat, /dieu-hanh, /cai-dat")
     print("🛑 Nhấn Ctrl+C để dừng toàn bộ máy chủ, bộ điều hướng và 4 động cơ.")
     print("=" * 65)

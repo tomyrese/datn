@@ -2348,6 +2348,14 @@
   }
 
   function toggleVoiceInput() {
+    // Trình duyệt (Chrome/Edge/Safari) chặn Micro trên HTTP thường theo địa chỉ IP LAN -> chuyển sang HTTPS :8443
+    if (!window.isSecureContext && location.protocol === "http:") {
+      const httpsUrl = `https://${location.hostname}:8443${location.pathname}${location.search}`;
+      showToast("Micro cần kết nối HTTPS. Đang chuyển sang HTTPS :8443...", "warning");
+      setTimeout(() => { window.location.href = httpsUrl; }, 700);
+      return;
+    }
+
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
       showToast("Trình duyệt hiện tại chưa hỗ trợ nhập giọng nói (nên dùng Chrome/Edge).", "warning");
