@@ -300,6 +300,7 @@ class PiSpeakerTTS:
         cleaned = self._clean_text(text)
         if not cleaned:
             return
+        print(f"[TTS Pi4] Phát loa: {cleaned}")
         with self._lock:
             self._gen += 1
             my_gen = self._gen
