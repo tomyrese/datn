@@ -30,6 +30,7 @@ class PiSpeakerTTS:
 
     def __init__(self, speed=1.22, edge_voice="vi-VN-NamMinhNeural", edge_rate="+18%"):
         self._lock = threading.Lock()
+        self._synth_lock = threading.Lock()
         self._gen = 0
         self._proc = None
         self._speed = float(os.environ.get("PI_TTS_SPEED", str(speed)))
@@ -153,49 +154,62 @@ class PiSpeakerTTS:
         except Exception:
             return False
 
-    def _synthesize_edge_to_cache(self, text, timeout_sec=3.5):
-        """Tổng hợp edge-tts trong tiến trình Python có timeout chặt để không bao giờ bị treo delay lâu."""
+    def _synthesize_edge_to_cache(self, text, timeout_sec=10.0):
+        """Tổng hợp edge-tts trong tiến trình Python (khoá tuần tự tránh đụng kết nối) và lưu cache MP3."""
         cpath = self._cache_path("edge", text)
         if os.path.exists(cpath) and os.path.getsize(cpath) > 0:
             return cpath, "edge-cache"
 
-        tmp_path = cpath + f".{threading.get_ident()}.tmp"
-        try:
-            if self._edge_mod is not None:
-                async def _save():
-                    comm = self._edge_mod.Communicate(text, self._edge_voice, rate=self._edge_rate)
-                    await asyncio.wait_for(comm.save(tmp_path), timeout=timeout_sec)
-                asyncio.run(_save())
-            else:
-                edge_bin = shutil.which("edge-tts")
-                if not edge_bin:
-                    return None, ""
-                res = subprocess.run(
-                    [
-                        edge_bin,
-                        "--voice", self._edge_voice,
-                        f"--rate={self._edge_rate}",
-                        "--text", text,
-                        "--write-media", tmp_path,
-                    ],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    timeout=timeout_sec + 1.0,
-                )
-                if res.returncode != 0:
-                    return None, ""
+        with self._synth_lock:
+            if os.path.exists(cpath) and os.path.getsize(cpath) > 0:
+                return cpath, "edge-cache"
 
-            if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
-                os.replace(tmp_path, cpath)
-                return cpath, "edge-tts"
-            return None, ""
-        except Exception:
+            tmp_path = cpath + f".{threading.get_ident()}.tmp"
             try:
-                if os.path.exists(tmp_path):
-                    os.remove(tmp_path)
-            except Exception:
-                pass
-            return None, ""
+                if self._edge_mod is not None:
+                    loop = asyncio.new_event_loop()
+                    try:
+                        async def _save():
+                            comm = self._edge_mod.Communicate(text, self._edge_voice, rate=self._edge_rate)
+                            await asyncio.wait_for(comm.save(tmp_path), timeout=timeout_sec)
+                        loop.run_until_complete(_save())
+                    finally:
+                        loop.close()
+                else:
+                    edge_bin = shutil.which("edge-tts")
+                    if not edge_bin:
+                        print("[TTS Pi4] Lỗi: Chưa cài edge-tts.")
+                        return None, ""
+                    res = subprocess.run(
+                        [
+                            edge_bin,
+                            "--voice", self._edge_voice,
+                            f"--rate={self._edge_rate}",
+                            "--text", text,
+                            "--write-media", tmp_path,
+                        ],
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        timeout=timeout_sec + 2.0,
+                    )
+                    if res.returncode != 0:
+                        err = (res.stderr or b"").decode("utf-8", errors="ignore").strip()[:160]
+                        print(f"[TTS Pi4] Lỗi edge-tts CLI ({res.returncode}): {err}")
+                        return None, ""
+
+                if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
+                    os.replace(tmp_path, cpath)
+                    return cpath, "edge-tts"
+                print("[TTS Pi4] Lỗi: file MP3 edge-tts rỗng.")
+                return None, ""
+            except Exception as e:
+                print(f"[TTS Pi4] Lỗi edge-tts ({type(e).__name__}): {e}")
+                try:
+                    if os.path.exists(tmp_path):
+                        os.remove(tmp_path)
+                except Exception:
+                    pass
+                return None, ""
 
     def _synthesize_gtts_to_cache(self, chunk, timeout_sec=2.5):
         cpath = self._cache_path("gtts", chunk)
@@ -2145,6 +2159,13 @@ def run_server(port=8080):
         "Bé Robi đã sẵn sàng hoạt động.",
         "Bé Robi bắt đầu tuần tra các điểm trạm.",
         "Đã giao hàng thành công. Bé Robi xin phép quay về Quầy Lễ tân ạ.",
+        "Dạ Shop quần áo nằm ở nhánh phía trên khu vực giữa trung tâm, có nhiều mẫu thời trang và phụ kiện đa dạng ạ. Anh/chị có thể bấm dẫn đường bên dưới để Bé Robi đưa đến tận nơi nhé!",
+        "Dạ quán cà phê Katinat nằm ở khu đồ uống giữa trung tâm với các món cà phê, trà sữa và trà trái cây rất được yêu thích ạ. Anh/chị có thể mở mục Bản đồ để xem vị trí chính xác của Katinat nhé!",
+        "Dạ cửa hàng gà rán KFC nằm ở khu ẩm thực phía bên trái, phục vụ gà rán, burger và combo gia đình ạ. Ngoài ra nếu anh/chị muốn uống cà phê hay trà thì có Katinat ở khu giữa nhé!",
+        "Dạ Quầy Lễ tân nằm ngay tại sảnh bên phải, hỗ trợ giải đáp, giữ đồ thất lạc và phòng y tế ạ. Nhà vệ sinh (WC) nằm ngay gần khu hành lang trên cùng tầng, anh/chị xem thêm trong mục Bản đồ nhé!",
+        "Dạ TTTM MegaMall mở cửa từ 09:00 sáng đến 22:00 tối tất cả các ngày trong tuần, kể cả cuối tuần và ngày lễ ạ!",
+        "Dạ bãi giữ xe máy nằm ở tầng hầm B1 và bãi ô tô ở tầng hầm B2 ạ. Quý khách có hóa đơn mua sắm tại MegaMall sẽ được miễn phí 2 giờ gửi xe đầu tiên, anh/chị nhớ đổi mã ưu đãi tại Quầy Lễ tân trước khi xuống hầm nhé!",
+        "Dạ anh/chị vui lòng đến Quầy Lễ tân để kiểm tra khu vực giữ đồ thất lạc và để lại thông tin mô tả đồ vật nhé. Nhân viên bảo vệ cũng sẽ hỗ trợ kiểm tra lại khu vực anh/chị vừa đi qua ạ.",
     ]
     for _st_name in ("Quầy Lễ tân", "Katinat", "KFC", "Shop quần áo"):
         _fixed_phrases.extend([
