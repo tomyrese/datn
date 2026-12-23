@@ -19,12 +19,14 @@ import re
 import shutil
 import subprocess
 import tempfile
+import hashlib
+import asyncio
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from socketserver import ThreadingMixIn
 
-# --- PHÁT LOA TRỰC TIẾP TRÊN RASPBERRY PI 4 (JACK 3.5MM) ---
+# --- PHÁT LOA TRỰC TIẾP TRÊN RASPBERRY PI 4 (BLUETOOTH / JACK 3.5MM) ---
 class PiSpeakerTTS:
-    """Phát giọng nói tiếng Việt trực tiếp qua loa gắn trên Raspberry Pi 4 (không phát ở trình duyệt khách)."""
+    """Phát giọng nói tiếng Việt trực tiếp qua loa trên Raspberry Pi 4 (có cache MP3 để phát tức thì)."""
 
     def __init__(self, speed=1.22, edge_voice="vi-VN-NamMinhNeural", edge_rate="+18%"):
         self._lock = threading.Lock()
@@ -33,6 +35,18 @@ class PiSpeakerTTS:
         self._speed = float(os.environ.get("PI_TTS_SPEED", str(speed)))
         self._edge_voice = os.environ.get("PI_TTS_VOICE", edge_voice)
         self._edge_rate = os.environ.get("PI_TTS_RATE", edge_rate)
+        self._cache_dir = os.path.join(tempfile.gettempdir(), "robi_tts_cache")
+        os.makedirs(self._cache_dir, exist_ok=True)
+        try:
+            import edge_tts as _edge_tts_mod
+            self._edge_mod = _edge_tts_mod
+        except Exception:
+            self._edge_mod = None
+
+    def _cache_path(self, engine, text):
+        key = f"{engine}|{self._edge_voice}|{self._edge_rate}|{self._speed:.2f}|{text}"
+        digest = hashlib.sha1(key.encode("utf-8")).hexdigest()
+        return os.path.join(self._cache_dir, f"{engine}_{digest}.mp3")
 
     @staticmethod
     def _clean_text(text):
@@ -83,7 +97,7 @@ class PiSpeakerTTS:
         players = []
         spd = f"{self._speed:.2f}"
         if shutil.which("mpv"):
-            cmd = ["mpv", "--no-video", "--really-quiet"]
+            cmd = ["mpv", "--no-video", "--really-quiet", "--audio-buffer=0.05"]
             if apply_speed and abs(self._speed - 1.0) > 0.02:
                 cmd.append(f"--speed={spd}")
             cmd.append(mp3_path)
@@ -139,45 +153,98 @@ class PiSpeakerTTS:
         except Exception:
             return False
 
-    def _speak_edge_tts(self, text, my_gen):
-        """Ưu tiên giọng nam Việt Neural (edge-tts, miễn phí, không cần API key) nếu đã cài."""
-        edge_bin = shutil.which("edge-tts")
-        if not edge_bin:
-            return False
-        fd, path = tempfile.mkstemp(prefix="robi_edge_", suffix=".mp3")
-        os.close(fd)
+    def _synthesize_edge_to_cache(self, text):
+        """Tổng hợp edge-tts trực tiếp trong tiến trình Python (không spawn CLI chậm) và lưu cache MP3."""
+        cpath = self._cache_path("edge", text)
+        if os.path.exists(cpath) and os.path.getsize(cpath) > 0:
+            return cpath
+
+        tmp_path = cpath + f".{threading.get_ident()}.tmp"
         try:
-            with self._lock:
-                if my_gen != self._gen:
-                    return True
-                self._proc = subprocess.Popen(
+            if self._edge_mod is not None:
+                async def _save():
+                    comm = self._edge_mod.Communicate(text, self._edge_voice, rate=self._edge_rate)
+                    await comm.save(tmp_path)
+                asyncio.run(_save())
+            else:
+                edge_bin = shutil.which("edge-tts")
+                if not edge_bin:
+                    return None
+                res = subprocess.run(
                     [
                         edge_bin,
                         "--voice", self._edge_voice,
                         f"--rate={self._edge_rate}",
                         "--text", text,
-                        "--write-media", path,
+                        "--write-media", tmp_path,
                     ],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
+                    timeout=12,
                 )
-                proc = self._proc
-            proc.wait()
-            with self._lock:
-                if self._proc is proc:
-                    self._proc = None
-                if my_gen != self._gen:
-                    return True
-            if proc.returncode == 0 and os.path.exists(path) and os.path.getsize(path) > 0:
-                return self._play_file(path, my_gen, apply_speed=False)
-            return False
+                if res.returncode != 0:
+                    return None
+
+            if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
+                os.replace(tmp_path, cpath)
+                return cpath
+            return None
         except Exception:
-            return False
-        finally:
             try:
-                os.remove(path)
+                if os.path.exists(tmp_path):
+                    os.remove(tmp_path)
             except Exception:
                 pass
+            return None
+
+    def _synthesize_gtts_to_cache(self, chunk):
+        cpath = self._cache_path("gtts", chunk)
+        if os.path.exists(cpath) and os.path.getsize(cpath) > 0:
+            return cpath
+        tmp_path = cpath + f".{threading.get_ident()}.tmp"
+        try:
+            q = urllib.parse.quote(chunk)
+            url = f"https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q={q}"
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                audio = resp.read()
+            if not audio:
+                return None
+            with open(tmp_path, "wb") as f:
+                f.write(audio)
+            os.replace(tmp_path, cpath)
+            return cpath
+        except Exception:
+            try:
+                if os.path.exists(tmp_path):
+                    os.remove(tmp_path)
+            except Exception:
+                pass
+            return None
+
+    def _speak_edge_tts(self, text, my_gen):
+        """Ưu tiên cache MP3 có sẵn hoặc gọi in-process edge-tts để giảm tối đa độ trễ."""
+        cpath = self._synthesize_edge_to_cache(text)
+        if not cpath:
+            return False
+        with self._lock:
+            if my_gen != self._gen:
+                return True
+        return self._play_file(cpath, my_gen, apply_speed=False)
+
+    def precache(self, phrases):
+        """Tạo sẵn cache MP3 ở nền khi khởi động server để mọi câu thông báo phát tức thì."""
+        def _job():
+            for raw in phrases:
+                cleaned = self._clean_text(raw)
+                if not cleaned:
+                    continue
+                if self._edge_mod is not None or shutil.which("edge-tts"):
+                    self._synthesize_edge_to_cache(cleaned)
+                else:
+                    for chunk in self._split_chunks(cleaned):
+                        self._synthesize_gtts_to_cache(chunk)
+        threading.Thread(target=_job, daemon=True).start()
 
     def _speak_offline(self, text, my_gen):
         espeak_speed = str(int(round(145 * self._speed)))
@@ -203,47 +270,31 @@ class PiSpeakerTTS:
         return False
 
     def _run_worker(self, text, my_gen):
+        # 1. Phát ngay nếu đã có file cache edge-tts hoặc in-process edge-tts thành công
         if self._speak_edge_tts(text, my_gen):
             return
 
+        # 2. Fallback Google Translate TTS (có cache MP3)
         chunks = self._split_chunks(text)
         played_any = False
-        tmp_files = []
-        try:
-            for chunk in chunks:
-                with self._lock:
-                    if my_gen != self._gen:
-                        return
-                try:
-                    q = urllib.parse.quote(chunk)
-                    url = f"https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q={q}"
-                    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                    with urllib.request.urlopen(req, timeout=6) as resp:
-                        audio = resp.read()
-                    fd, path = tempfile.mkstemp(prefix="robi_tts_", suffix=".mp3")
-                    os.close(fd)
-                    with open(path, "wb") as f:
-                        f.write(audio)
-                    tmp_files.append(path)
-                    if self._play_file(path, my_gen, apply_speed=True):
-                        played_any = True
-                    else:
-                        break
-                except Exception:
-                    break
+        for chunk in chunks:
+            with self._lock:
+                if my_gen != self._gen:
+                    return
+            cpath = self._synthesize_gtts_to_cache(chunk)
+            if not cpath:
+                break
+            if self._play_file(cpath, my_gen, apply_speed=True):
+                played_any = True
+            else:
+                break
 
-            if not played_any:
-                with self._lock:
-                    if my_gen != self._gen:
-                        return
-                if not self._speak_offline(text, my_gen):
-                    print("[TTS Pi4] Chưa phát được âm thanh (cài mpg123 hoặc espeak-ng trên Pi 4).")
-        finally:
-            for path in tmp_files:
-                try:
-                    os.remove(path)
-                except Exception:
-                    pass
+        if not played_any:
+            with self._lock:
+                if my_gen != self._gen:
+                    return
+            if not self._speak_offline(text, my_gen):
+                print("[TTS Pi4] Chưa phát được âm thanh (cài mpv/mpg123 hoặc espeak-ng trên Pi 4).")
 
     def speak(self, text):
         cleaned = self._clean_text(text)
@@ -1608,7 +1659,11 @@ class RobiServerHandler(SimpleHTTPRequestHandler):
                 if navigator:
                     res = navigator.start_navigation(target, patrol=False)
                     if res.get("success", True):
-                        speak_on_pi(f"Bé Robi bắt đầu dẫn đường đến {_station_voice_name(target)}.")
+                        name = _station_voice_name(target)
+                        if "đang ở ngay" in str(res.get("message", "")).lower():
+                            speak_on_pi(f"Bé Robi đang ở ngay {name} rồi ạ.")
+                        else:
+                            speak_on_pi(f"Bé Robi bắt đầu dẫn đường đến {name}.")
                     self._send_json({
                         "status": "ok",
                         "success": True,
@@ -1753,7 +1808,11 @@ class RobiServerHandler(SimpleHTTPRequestHandler):
                 robot_state["target_store"] = target
                 res = navigator.start_navigation(target, patrol=False)
                 if res.get("success", True):
-                    speak_on_pi(f"Bé Robi bắt đầu dẫn đường đến {_station_voice_name(target)}. Xin mời anh chị đi theo em nhé.")
+                    name = _station_voice_name(target)
+                    if "đang ở ngay" in str(res.get("message", "")).lower():
+                        speak_on_pi(f"Bé Robi đang ở ngay {name} rồi ạ.")
+                    else:
+                        speak_on_pi(f"Bé Robi bắt đầu dẫn đường đến {name}. Xin mời anh chị đi theo em nhé.")
                 if not is_staff:
                     add_system_log("DẪN ĐƯỜNG", f"Khách hàng nhờ Bé Robi dẫn đường đến {target}.", "INFO")
             self._send_json(res)
@@ -2077,6 +2136,24 @@ def run_server(port=8080):
     print(f"📱 Các đường dẫn: /home, /nhan-hang, /map, /chat, /dieu-hanh, /cai-dat")
     print("🛑 Nhấn Ctrl+C để dừng toàn bộ máy chủ, bộ điều hướng và 4 động cơ.")
     print("=" * 65)
+
+    # Tạo sẵn cache MP3 cho các câu thông báo dẫn đường/giao hàng để phát tức thì (không delay)
+    _fixed_phrases = [
+        "Bé Robi đã sẵn sàng hoạt động.",
+        "Bé Robi bắt đầu tuần tra các điểm trạm.",
+        "Đã giao hàng thành công. Bé Robi xin phép quay về Quầy Lễ tân ạ.",
+    ]
+    for _st_name in ("Quầy Lễ tân", "Katinat", "KFC", "Shop quần áo"):
+        _fixed_phrases.extend([
+            f"Bé Robi bắt đầu dẫn đường đến {_st_name}. Xin mời anh chị đi theo em nhé.",
+            f"Bé Robi bắt đầu dẫn đường đến {_st_name}.",
+            f"Bé Robi đang ở ngay {_st_name} rồi ạ.",
+            f"Bé Robi đã đến {_st_name} rồi ạ.",
+            f"Đã nhận bưu phẩm. Bé Robi bắt đầu giao hàng đến {_st_name}.",
+        ])
+    pi_speaker.precache(_fixed_phrases)
+    speak_on_pi("Bé Robi đã sẵn sàng hoạt động.")
+
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
