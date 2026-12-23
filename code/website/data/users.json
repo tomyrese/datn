@@ -1,0 +1,74 @@
+[
+  {
+    "id": "usr_admin_01",
+    "username": "admin",
+    "password": "admin123",
+    "role": "admin",
+    "fullName": "Nguyễn Phú Quý (Admin Hệ Thống)",
+    "email": "admin@robotpi4.local",
+    "phone": "0901234567",
+    "isActive": true,
+    "createdAt": "2026-11-01T08:00:00Z"
+  },
+  {
+    "id": "usr_mgr_01",
+    "username": "manager",
+    "password": "manager123",
+    "role": "manager",
+    "station": "",
+    "fullName": "Lê Minh Ngọc (Điều Phối Viên)",
+    "email": "manager@robotpi4.local",
+    "phone": "0912345678",
+    "isActive": true,
+    "createdAt": "2026-11-01T09:30:00Z"
+  },
+  {
+    "id": "usr_st_main",
+    "username": "diemchinh",
+    "password": "123456",
+    "role": "manager",
+    "station": "Điểm chính",
+    "fullName": "Nhân viên Quầy Lễ tân",
+    "email": "diemchinh@robotpi4.local",
+    "phone": "0900000001",
+    "isActive": true,
+    "createdAt": "2026-12-11T10:00:00Z"
+  },
+  {
+    "id": "usr_st_sub1",
+    "username": "diemphu1",
+    "password": "123456",
+    "role": "manager",
+    "station": "Điểm phụ 1",
+    "fullName": "Nhân viên Katinat",
+    "email": "diemphu1@robotpi4.local",
+    "phone": "0900000002",
+    "isActive": true,
+    "createdAt": "2026-12-11T10:00:00Z"
+  },
+  {
+    "id": "usr_st_sub2",
+    "username": "diemphu2",
+    "password": "123456",
+    "role": "manager",
+    "station": "Điểm phụ 2",
+    "fullName": "Nhân viên KFC",
+    "email": "diemphu2@robotpi4.local",
+    "phone": "0900000003",
+    "isActive": true,
+    "createdAt": "2026-12-11T10:00:00Z"
+  },
+  {
+    "id": "usr_st_sub3",
+    "username": "diemphu3",
+    "password": "123456",
+    "role": "manager",
+    "station": "Điểm phụ 3",
+    "fullName": "Nhân viên Shop quần áo",
+    "email": "diemphu3@robotpi4.local",
+    "phone": "0900000004",
+    "isActive": true,
+    "createdAt": "2026-12-17T14:30:00Z"
+  }
+]
+

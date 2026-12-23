@@ -1,0 +1,69 @@
+# Báo cáo / Tài liệu Word & PL2 (bỏ qua không đẩy lên GitHub)
+*.docx
+PL2*
+*PL2*
+pl2*
+*pl2*
+
+# Temporary docx backups
+*_backup*.docx
+*_user_original*.docx
+~$*
+
+# API Keys & Runtime Sessions (bảo mật - không đẩy lên GitHub)
+code/website/api_config.json
+code/website/data/ai_config.json
+code/website/data/sessions.json
+
+# KiCad Temporary & Backup Files
+*.kicad_prl
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*-bak
+*-bak.kicad_pcb
+*-bak.kicad_sch
+*.bak
+*.lck
+~*.lck
+_autosave*
+*.tmp
+
+# Temporary Test PCB Boards
+temp_drc*.kicad_pcb
+test_*.kicad_pcb
+
+# KiCad DRC/ERC Reports & Logs
+*-drc.rpt
+*-erc.rpt
+*-drc.json
+*violations.json
+current_drc.rpt
+ref_drc*.rpt
+*.rpt
+drc_*.txt
+erc_*.txt
+report.txt
+
+# Python Cache & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+.venv/
+venv/
+env/
+
+# Local Generated Knowledge Graph & Scratch
+graphify-out/
+scratch/
+.mcp-backups/
+
+# IDE & Editor Local History
+.history/
+.vscode/
+.idea/
+
+# OS Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini

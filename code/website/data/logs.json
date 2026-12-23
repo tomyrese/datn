@@ -1,0 +1,702 @@
+[
+  {
+    "id": "LOG-705630",
+    "time": "11:55:05",
+    "category": "HỆ THỐNG",
+    "message": "Nhân viên Katinat đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-705621",
+    "time": "11:55:05",
+    "category": "HỆ THỐNG",
+    "message": "Nguyễn Phú Quý (Admin Hệ Thống) đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-648908",
+    "time": "11:54:08",
+    "category": "HỆ THỐNG",
+    "message": "Nhân viên Katinat đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-648899",
+    "time": "11:54:08",
+    "category": "HỆ THỐNG",
+    "message": "Nguyễn Phú Quý (Admin Hệ Thống) đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-725285",
+    "time": "14:48:45",
+    "category": "HỆ THỐNG",
+    "message": "Nguyễn Phú Quý (Admin Hệ Thống) đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-544815",
+    "time": "14:45:44",
+    "category": "HỆ THỐNG",
+    "message": "Nhân viên Katinat đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-758083",
+    "time": "14:32:38",
+    "category": "HỆ THỐNG",
+    "message": "Nguyễn Phú Quý (Admin Hệ Thống) đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-733127",
+    "time": "14:32:13",
+    "category": "HỆ THỐNG",
+    "message": "Nhân viên Shop quần áo đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-446883",
+    "time": "14:27:26",
+    "category": "VỊ TRÍ BAN ĐẦU",
+    "message": "Đã đặt vị trí ban đầu của robot tại Điểm phụ 3 (hướng 180°).",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-304084",
+    "time": "15:35:04",
+    "category": "HỆ THỐNG",
+    "message": "Nguyễn Phú Quý (Admin Hệ Thống) đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-495291",
+    "time": "15:21:35",
+    "category": "HỆ THỐNG",
+    "message": "Nhân viên Katinat đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-226607",
+    "time": "22:37:06",
+    "category": "HỆ THỐNG",
+    "message": "Nguyễn Phú Quý (Admin Hệ Thống) đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-206075",
+    "time": "22:36:46",
+    "category": "HỆ THỐNG",
+    "message": "Nhân viên Quầy Lễ tân đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-185973",
+    "time": "22:36:25",
+    "category": "HOÀN THÀNH",
+    "message": "Bé Robi đã bám line an toàn tới đích: Điểm phụ 1!",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-173654",
+    "time": "22:36:13",
+    "category": "NGÃ RẼ 1",
+    "message": "Full (1-1-1) tại Ngã rẽ 1 → Rẽ Trái 90° hướng tới Điểm phụ 1.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-161504",
+    "time": "22:36:01",
+    "category": "DẪN ĐƯỜNG",
+    "message": "Khách hàng nhờ Bé Robi dẫn đường đến Điểm phụ 1.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-161492",
+    "time": "22:36:01",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Điểm phụ 1' qua 3 nút: MAIN → J_MID → SUB_1.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-106291",
+    "time": "13:31:46",
+    "category": "HOÀN THÀNH",
+    "message": "Bé Robi đã bám line an toàn tới đích: Điểm phụ 1!",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-094663",
+    "time": "13:31:34",
+    "category": "NGÃ RẼ 1",
+    "message": "Full (1-1-1) tại Ngã rẽ 1 → Rẽ Trái 90° hướng tới Điểm phụ 1.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-082992",
+    "time": "13:31:22",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Điểm phụ 1' qua 3 nút: MAIN → J_MID → SUB_1.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-873323",
+    "time": "13:27:53",
+    "category": "HỆ THỐNG",
+    "message": "Nhân viên Điểm phụ 2 đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-793158",
+    "time": "13:26:33",
+    "category": "HỆ THỐNG",
+    "message": "Nhân viên Điểm phụ 2 đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-606125",
+    "time": "13:23:26",
+    "category": "HỆ THỐNG",
+    "message": "Nhân viên Điểm phụ 2 đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-568869",
+    "time": "13:22:48",
+    "category": "HOÀN THÀNH",
+    "message": "Bé Robi đã bám line an toàn tới đích: Điểm phụ 2!",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-557246",
+    "time": "13:22:37",
+    "category": "NGÃ RẼ 2",
+    "message": "Full (1-1-1) tại Ngã rẽ 2 → Rẽ Trái 90° hướng tới Điểm phụ 2.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-543982",
+    "time": "13:22:23",
+    "category": "NGÃ RẼ 1",
+    "message": "Full (1-1-1) tại Ngã rẽ 1 → Rẽ Trái 90° hướng tới Ngã rẽ 2.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-530319",
+    "time": "13:22:10",
+    "category": "DẪN ĐƯỜNG",
+    "message": "Khách hàng nhờ Bé Robi dẫn đường đến Điểm phụ 2.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-530312",
+    "time": "13:22:10",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Điểm phụ 2' qua 4 nút: SUB_1 → J_MID → J_LEFT → SUB_2.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-474437",
+    "time": "13:21:14",
+    "category": "HOÀN THÀNH",
+    "message": "Bé Robi đã bám line an toàn tới đích: Điểm phụ 1!",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-462800",
+    "time": "13:21:02",
+    "category": "NGÃ RẼ 1",
+    "message": "Full (1-1-1) tại Ngã rẽ 1 → Rẽ Trái 90° hướng tới Điểm phụ 1.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-451124",
+    "time": "13:20:51",
+    "category": "DẪN ĐƯỜNG",
+    "message": "Khách hàng nhờ Bé Robi dẫn đường đến Điểm phụ 1.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-451115",
+    "time": "13:20:51",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Điểm phụ 1' qua 3 nút: MAIN → J_MID → SUB_1.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-410093",
+    "time": "13:03:30",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Điểm phụ 1' qua 3 nút: MAIN → J_MID → SUB_1.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-409353",
+    "time": "13:03:29",
+    "category": "VỊ TRÍ BAN ĐẦU",
+    "message": "Đã đặt vị trí ban đầu của robot tại Điểm chính (hướng 270°).",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-398450",
+    "time": "13:03:18",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Điểm phụ 1' qua 3 nút: MAIN → J_MID → SUB_1.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-397863",
+    "time": "13:03:17",
+    "category": "VỊ TRÍ BAN ĐẦU",
+    "message": "Đã đặt vị trí ban đầu của robot tại Điểm chính (hướng 270°).",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-243970",
+    "time": "13:00:43",
+    "category": "HOÀN THÀNH",
+    "message": "Bé Robi đã bám line an toàn tới đích: Điểm phụ 1!",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-232175",
+    "time": "13:00:32",
+    "category": "NGÃ RẼ 1",
+    "message": "Full (1-1-1) tại Ngã rẽ 1 → Rẽ Trái 90° hướng tới Điểm phụ 1.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-225331",
+    "time": "13:00:25",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Điểm phụ 1' qua 2 nút: J_MID → SUB_1.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-220251",
+    "time": "13:00:20",
+    "category": "NGÃ RẼ 1",
+    "message": "Full (1-1-1) tại Ngã rẽ 1 → Rẽ Phải 90° hướng tới Điểm chính.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-213402",
+    "time": "13:00:13",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Điểm chính' qua 2 nút: J_MID → MAIN.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-211489",
+    "time": "13:00:11",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Điểm phụ 1' qua 1 nút: SUB_1.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-206203",
+    "time": "13:00:06",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Điểm phụ 1' qua 1 nút: SUB_1.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-262976",
+    "time": "12:44:22",
+    "category": "HỆ THỐNG",
+    "message": "Nguyễn Phú Quý (Admin Hệ Thống) đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-234986",
+    "time": "12:43:54",
+    "category": "HỆ THỐNG",
+    "message": "Nhân viên Điểm chính đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-206399",
+    "time": "12:43:26",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Điểm phụ 1' qua 3 nút: MAIN → J_MID → SUB_1.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-188496",
+    "time": "12:43:08",
+    "category": "VỊ TRÍ BAN ĐẦU",
+    "message": "Đã đặt vị trí ban đầu của robot tại Điểm chính (hướng 270°).",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-982027",
+    "time": "12:39:42",
+    "category": "HOÀN THÀNH",
+    "message": "Bé Robi đã bám line an toàn tới đích: Điểm phụ 1!",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-970226",
+    "time": "12:39:30",
+    "category": "NGÃ RẼ 1",
+    "message": "Full (1-1-1) tại Ngã rẽ 1 → Rẽ Trái 90° hướng tới Điểm phụ 1.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-958367",
+    "time": "12:39:18",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Điểm phụ 1' qua 3 nút: MAIN → J_MID → SUB_1.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-912253",
+    "time": "12:38:32",
+    "category": "HỆ THỐNG",
+    "message": "Nguyễn Phú Quý (Admin Hệ Thống) đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-581330",
+    "time": "12:33:01",
+    "category": "ĐIỀU HƯỚNG",
+    "message": "Kích hoạt lệnh DỪNG KHẨN CẤP (Phanh cứng & ngắt động cơ).",
+    "level": "WARNING"
+  },
+  {
+    "id": "LOG-405706",
+    "time": "18:50:05",
+    "category": "HỆ THỐNG",
+    "message": "Nguyễn Phú Quý (Admin Hệ Thống) đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-498877",
+    "time": "14:11:38",
+    "category": "HỆ THỐNG",
+    "message": "Lê Minh Ngọc (Điều Phối Viên) đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-292843",
+    "time": "14:08:12",
+    "category": "HỆ THỐNG",
+    "message": "Nguyễn Phú Quý (Admin Hệ Thống) đăng nhập thành công.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-285255",
+    "time": "14:08:05",
+    "category": "HOÀN THÀNH",
+    "message": "Bé Robi đã bám line an toàn tới đích: Siêu Thị MegaMarket!",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-284296",
+    "time": "14:08:04",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Ngã tư Đông Nam (1-1-1) → Hiệu chỉnh vị trí (±12.5px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-280349",
+    "time": "14:08:00",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Sảnh Lễ Tân (Cổng Chính) (1-1-1) → Hiệu chỉnh vị trí (±11.9px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-275536",
+    "time": "14:07:55",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Ngã tư Tây Nam (1-1-1) → Hiệu chỉnh vị trí (±17.2px) & Rẽ Trái hướng tới Sảnh Lễ Tân (Cổng Chính).",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-271948",
+    "time": "14:07:51",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Hành lang Cánh Tây (1-1-1) → Hiệu chỉnh vị trí (±17.0px) & Rẽ Phải hướng tới Ngã tư Tây Nam.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-268823",
+    "time": "14:07:48",
+    "category": "DẪN ĐƯỜNG",
+    "message": "Khách hàng nhờ Bé Robi dẫn đường đến Siêu Thị MegaMarket.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-268810",
+    "time": "14:07:48",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Siêu Thị MegaMarket' qua 6 nút: PHUCLONG → N_WEST → N_SW → N_SOUTH → N_SE → MEGAMARKET.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-263545",
+    "time": "14:07:43",
+    "category": "HOÀN THÀNH",
+    "message": "Bé Robi đã bám line an toàn tới đích: Phúc Long Tea!",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-261322",
+    "time": "14:07:41",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Hành lang Cánh Tây (1-1-1) → Hiệu chỉnh vị trí (±15.7px) & Rẽ Phải hướng tới Phúc Long Tea.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-258632",
+    "time": "14:07:38",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Ngã tư Tây Bắc (1-1-1) → Hiệu chỉnh vị trí (±17.4px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-256088",
+    "time": "14:07:36",
+    "category": "DẪN ĐƯỜNG",
+    "message": "Khách hàng nhờ Bé Robi dẫn đường đến Phúc Long Tea.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-256077",
+    "time": "14:07:36",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Phúc Long Tea' qua 4 nút: TOUS → N_NW → N_WEST → PHUCLONG.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-253362",
+    "time": "14:07:33",
+    "category": "HOÀN THÀNH",
+    "message": "Bé Robi đã bám line an toàn tới đích: Tous les Jours!",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-251663",
+    "time": "14:07:31",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Ngã tư Tây Bắc (1-1-1) → Hiệu chỉnh vị trí (±17.7px) & Rẽ Phải hướng tới Tous les Jours.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-249991",
+    "time": "14:07:29",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Bàn A-01 (1-1-1) → Hiệu chỉnh vị trí (±10.0px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-247141",
+    "time": "14:07:27",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Hành lang Bắc (Bàn A-02) (1-1-1) → Hiệu chỉnh vị trí (±16.1px) & Rẽ Trái hướng tới Bàn A-01.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-244403",
+    "time": "14:07:24",
+    "category": "DẪN ĐƯỜNG",
+    "message": "Khách hàng nhờ Bé Robi dẫn đường đến Tous les Jours.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-244392",
+    "time": "14:07:24",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Tous les Jours' qua 5 nút: N_ATRIUM → N_NORTH → A01 → N_NW → TOUS.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-939754",
+    "time": "14:02:19",
+    "category": "ĐIỀU HƯỚNG",
+    "message": "Đang tiến (60%).",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-932614",
+    "time": "14:02:12",
+    "category": "ĐIỀU HƯỚNG",
+    "message": "Dạt sang trái (60%).",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-929305",
+    "time": "14:02:09",
+    "category": "GIAO HÀNG",
+    "message": "Nhân viên 'Zara Quốc Tế' đã xác nhận nhận đơn #ĐƠN-004 (2). Hoàn tất đơn.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-914461",
+    "time": "14:01:54",
+    "category": "HOÀN THÀNH",
+    "message": "Bé Robi đã bám line an toàn tới đích: Phúc Long Tea!",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-912242",
+    "time": "14:01:52",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Hành lang Cánh Tây (1-1-1) → Hiệu chỉnh vị trí (±16.5px) & Rẽ Phải hướng tới Phúc Long Tea.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-908511",
+    "time": "14:01:48",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Ngã tư Tây Bắc (1-1-1) → Hiệu chỉnh vị trí (±17.7px) & Rẽ Trái hướng tới Hành lang Cánh Tây.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-906836",
+    "time": "14:01:46",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Bàn A-01 (1-1-1) → Hiệu chỉnh vị trí (±12.0px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-905054",
+    "time": "14:01:45",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Hành lang Bắc (Bàn A-02) (1-1-1) → Hiệu chỉnh vị trí (±17.0px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-903276",
+    "time": "14:01:43",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Bàn A-03 (1-1-1) → Hiệu chỉnh vị trí (±11.3px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-901401",
+    "time": "14:01:41",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Ngã tư Đông Bắc (1-1-1) → Hiệu chỉnh vị trí (±16.4px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-898458",
+    "time": "14:01:38",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Phúc Long Tea' qua 8 nút: ZARA → N_NE → A03 → N_NORTH → A01 → N_NW → N_WEST → PHUCLONG.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-883327",
+    "time": "14:01:23",
+    "category": "GIAO HÀNG",
+    "message": "Robot đã đến cửa hàng nhận 'Zara Quốc Tế' cho đơn #ĐƠN-004. Chờ nhân viên nhận đồ.",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-882793",
+    "time": "14:01:22",
+    "category": "HOÀN THÀNH",
+    "message": "Bé Robi đã bám line an toàn tới đích: Zara Quốc Tế!",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-881822",
+    "time": "14:01:21",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Ngã tư Đông Bắc (1-1-1) → Hiệu chỉnh vị trí (±17.0px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-880056",
+    "time": "14:01:20",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Bàn A-03 (1-1-1) → Hiệu chỉnh vị trí (±11.3px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-878177",
+    "time": "14:01:18",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Hành lang Bắc (Bàn A-02) (1-1-1) → Hiệu chỉnh vị trí (±17.7px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-876498",
+    "time": "14:01:16",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Bàn A-01 (1-1-1) → Hiệu chỉnh vị trí (±12.0px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-874722",
+    "time": "14:01:14",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Ngã tư Tây Bắc (1-1-1) → Hiệu chỉnh vị trí (±17.0px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-871588",
+    "time": "14:01:11",
+    "category": "GIAO HÀNG",
+    "message": "Đã đặt hàng đơn #ĐƠN-004 lên nóc robot. Robot đang giao tới 'Zara Quốc Tế'.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-871579",
+    "time": "14:01:11",
+    "category": "TỰ HÀNH",
+    "message": "Bắt đầu bám line tới 'Zara Quốc Tế' qua 7 nút: HIGHLANDS → N_NW → A01 → N_NORTH → A03 → N_NE → ZARA.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-868336",
+    "time": "14:01:08",
+    "category": "GIAO HÀNG",
+    "message": "Robot đã đến điểm lấy hàng 'Highlands Coffee' cho đơn #ĐƠN-004. Chờ đặt hàng lên nóc.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-868297",
+    "time": "14:01:08",
+    "category": "HOÀN THÀNH",
+    "message": "Bé Robi đã bám line an toàn tới đích: Highlands Coffee!",
+    "level": "SUCCESS"
+  },
+  {
+    "id": "LOG-867080",
+    "time": "14:01:07",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Ngã tư Tây Bắc (1-1-1) → Hiệu chỉnh vị trí (±17.7px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-865395",
+    "time": "14:01:05",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Bàn A-01 (1-1-1) → Hiệu chỉnh vị trí (±12.0px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-863628",
+    "time": "14:01:03",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Hành lang Bắc (Bàn A-02) (1-1-1) → Hiệu chỉnh vị trí (±17.0px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-861862",
+    "time": "14:01:01",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Bàn A-03 (1-1-1) → Hiệu chỉnh vị trí (±11.3px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  },
+  {
+    "id": "LOG-859989",
+    "time": "14:00:59",
+    "category": "KHỚP NGÃ RẼ",
+    "message": "Nhận diện Ngã tư Đông Bắc (1-1-1) → Hiệu chỉnh vị trí (±16.4px) & tiếp tục đi thẳng.",
+    "level": "INFO"
+  }
+]

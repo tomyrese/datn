@@ -1,0 +1,13 @@
+# Thư viện điều khiển GPIO cho Raspberry Pi 4
+# Lưu ý: Trên Raspberry Pi OS (Debian Bookworm), bạn có thể cài đặt:
+# sudo apt-get install python3-rpi.gpio python3-gpiozero python3-rpi-lgpio
+RPi.GPIO>=0.7.1
+gpiozero>=2.0
+rpi-lgpio>=0.6
+
+# Thư viện thị giác máy tính & suy luận TFLite (EfficientDet-Lite0 INT8)
+numpy>=1.24.0
+opencv-python>=4.8.0
+# Trên Raspberry Pi 4 (Linux aarch64): cài ai-edge-litert hoặc tflite-runtime
+# pip install ai-edge-litert
+ai-edge-litert>=1.0.1

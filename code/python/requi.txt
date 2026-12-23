@@ -1,0 +1,6 @@
+# Thư viện thị giác máy tính & suy luận TFLite (EfficientDet-Lite0 INT8)
+numpy>=1.24.0
+opencv-python>=4.8.0
+# Trên Raspberry Pi 4 (Linux aarch64): cài ai-edge-litert hoặc tflite-runtime
+# pip install ai-edge-litert
+ai-edge-litert>=1.0.1
