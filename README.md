@@ -25,7 +25,7 @@ Hệ thống robot tự hành 4 bánh (**Bé Robi**) được xây dựng trên 
 
 - **Điều hướng tự hành & né vật cản:** Bám vạch bằng cảm biến hồng ngoại 3 kênh `TCRT5000`, tìm đường ngắn nhất bằng `BFS` trên đồ thị 4 trạm (*Quầy Lễ tân, Shop quần áo, Katinat, KFC*), đo khoảng cách hai bên bằng 2 cảm biến siêu âm `HC-SR04` (chạy trực tiếp mức logic `3.3V`, không cần cầu phân áp) và thực hiện chu trình né vật cản / né chai nước **7 pha hình thang**.
 - **Thị giác máy tính AI tiết kiệm pin:** Chạy mô hình lượng tử hoá **TFLite `EfficientDet-Lite0 INT8`** trực tiếp trên CPU Raspberry Pi 4 để phát hiện chai nước (kể cả chai nhựa trong suốt nhờ quét phóng to vùng giữa + `CLAHE`) và **chai xịt D-CHEM 450ml**; tự động tắt Camera (`0% CPU`) khi robot ở trạng thái chờ.
-- **Tương tác & Web Dashboard đa nền tảng:** Màn hình `OLED 1.3"` I²C hiển thị mã QR động để khách/nhân viên quét mở giao diện Web (`cổng 8080`), **loa Bluetooth JBL Go 4 (màu hồng, `4.2 W RMS`)** kết nối không dây trực tiếp với Raspberry Pi 4 để phát thông báo/giọng nói (`TTS`, mặc định luôn bật — ưu tiên `edge-tts` giọng nam `vi-VN-NamMinhNeural` tốc độ `+18%`, dự phòng Google TTS `1.22x` / `espeak-ng`), phân quyền 3 vai trò (`guest`, `manager`, `admin`) và **Chatbox Bé Robi** tích hợp nhập giọng nói tiếng Việt (`vi-VN`) cùng 4 lớp bảo mật AI.
+- **Tương tác & Web Dashboard đa nền tảng:** Màn hình `OLED 1.3"` I²C hiển thị mã QR động để khách/nhân viên quét mở giao diện Web (`HTTP :8080` & `HTTPS :8443` hỗ trợ Micro trên PC/điện thoại), **loa Bluetooth JBL Go 4 (màu hồng, `4.2 W RMS`)** kết nối không dây trực tiếp với Raspberry Pi 4 để phát thông báo/giọng nói (`TTS`, mặc định luôn bật — `Google Translate TTS` + cache MP3 `0ms`, `1.22×`, dự phòng `espeak-ng` offline), tự động phát loa khi khởi động, dẫn đường và giao hàng; phân quyền 3 vai trò (`guest`, `manager`, `admin`) và **Chatbox Bé Robi** kèm 4 lớp bảo mật AI.
 
 <p align="center">
   <img src="images/system_architecture.png" alt="Sơ đồ tổng thể kiến trúc hệ thống" width="760"><br>
@@ -181,7 +181,7 @@ cd code/website
 python3 server.py
 ```
 
-Truy cập giao diện tại `http://<IP_RASPBERRY_PI>:8080` (hoặc quét mã QR hiển thị trên màn hình OLED `1.3"`).
+Truy cập giao diện tại `http://<IP_RASPBERRY_PI>:8080` (hoặc quét mã QR hiển thị trên màn hình OLED `1.3"`). Để dùng nút **Micro** trên PC hoặc điện thoại, truy cập `https://<IP_RASPBERRY_PI>:8443/chat` (hoặc bấm nút Micro trên `:8080` để web tự chuyển sang HTTPS `:8443`).
 
 ### 4. Các script kiểm thử phần cứng
 
