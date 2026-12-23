@@ -210,7 +210,6 @@
         text: "Xin chào quý khách! Em là Bé Robi — trợ lý hướng dẫn tại TTTM MegaMall. Anh/chị cần chỉ đường đến Quầy Lễ tân, Shop quần áo, Katinat, KFC hoặc hỏi về tiện ích, gửi xe, hỗ trợ sự cố cứ nhắn hoặc bấm nút micro để nói cho em nhé!"
       }
     ],
-    voiceEnabled: false,
     isListeningVoice: false,
     speechRecognition: null,
     settingsTab: "users",
@@ -2285,10 +2284,6 @@
       <div class="card chat-shell">
         <div class="card-header" style="margin-bottom:12px">
           <h2 class="card-title">${ICONS.spark}<span>Trợ lý thông minh Bé Robi</span></h2>
-          <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-voice">
-            ${state.voiceEnabled ? ICONS.volume : ICONS.volumeOff}
-            <span>${state.voiceEnabled ? "Đang bật giọng nói" : "Đang tắt giọng nói"}</span>
-          </button>
         </div>
 
         <div class="chat-messages" id="chat-messages"></div>
@@ -2315,11 +2310,6 @@
     `;
 
     renderChatMessages();
-
-    document.getElementById("btn-toggle-voice").addEventListener("click", () => {
-      state.voiceEnabled = !state.voiceEnabled;
-      renderChatView(root);
-    });
 
     const micBtn = document.getElementById("btn-mic-chat");
     if (micBtn) {
@@ -2553,12 +2543,6 @@
       typingEntry.navAction = res.navAction || null;
       saveChatHistoryForCurrentUser();
       renderChatMessages();
-      if (state.voiceEnabled && "speechSynthesis" in window) {
-        const utter = new SpeechSynthesisUtterance(reply);
-        utter.lang = "vi-VN";
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utter);
-      }
     } catch (err) {
       if (getChatStorageKey() !== ownerKeyAtSend) return;
       typingEntry.text = err.message;

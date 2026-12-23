@@ -15,8 +15,195 @@ import datetime
 import threading
 import urllib.parse
 import urllib.request
+import re
+import shutil
+import subprocess
+import tempfile
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from socketserver import ThreadingMixIn
+
+# --- PHÁT LOA TRỰC TIẾP TRÊN RASPBERRY PI 4 (JACK 3.5MM) ---
+class PiSpeakerTTS:
+    """Phát giọng nói tiếng Việt trực tiếp qua loa gắn trên Raspberry Pi 4 (không phát ở trình duyệt khách)."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._gen = 0
+        self._proc = None
+
+    @staticmethod
+    def _clean_text(text):
+        txt = re.sub(r"[*_`#>]+", " ", str(text or ""))
+        txt = re.sub(r"\s+", " ", txt).strip()
+        return txt
+
+    @staticmethod
+    def _split_chunks(text, max_len=170):
+        parts = re.split(r"(?<=[.!?;,\n])\s+", text)
+        chunks = []
+        buf = ""
+        for p in parts:
+            p = p.strip()
+            if not p:
+                continue
+            if not buf:
+                buf = p
+            elif len(buf) + 1 + len(p) <= max_len:
+                buf = f"{buf} {p}"
+            else:
+                chunks.append(buf)
+                buf = p
+            while len(buf) > max_len:
+                cut = buf.rfind(" ", 0, max_len)
+                if cut <= 0:
+                    cut = max_len
+                chunks.append(buf[:cut].strip())
+                buf = buf[cut:].strip()
+        if buf:
+            chunks.append(buf)
+        return chunks
+
+    def _stop_current(self):
+        proc = self._proc
+        if proc is not None and proc.poll() is None:
+            try:
+                proc.terminate()
+                proc.wait(timeout=1.0)
+            except Exception:
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
+        self._proc = None
+
+    def _play_file(self, mp3_path, my_gen):
+        players = []
+        if shutil.which("mpg123"):
+            players.append(["mpg123", "-q", mp3_path])
+        if shutil.which("ffplay"):
+            players.append(["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", mp3_path])
+        if shutil.which("cvlc"):
+            players.append(["cvlc", "--play-and-exit", "--quiet", mp3_path])
+        if shutil.which("mpv"):
+            players.append(["mpv", "--no-video", "--really-quiet", mp3_path])
+
+        for cmd in players:
+            with self._lock:
+                if my_gen != self._gen:
+                    return True
+                try:
+                    self._proc = subprocess.Popen(
+                        cmd,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                    )
+                    proc = self._proc
+                except Exception:
+                    continue
+            proc.wait()
+            with self._lock:
+                if self._proc is proc:
+                    self._proc = None
+            return True
+
+        # Dự phòng bằng pygame nếu chưa cài mpg123/ffplay/cvlc/mpv
+        try:
+            import pygame
+            if not pygame.mixer.get_init():
+                pygame.mixer.init()
+            pygame.mixer.music.load(mp3_path)
+            pygame.mixer.music.play()
+            while pygame.mixer.music.get_busy():
+                with self._lock:
+                    if my_gen != self._gen:
+                        pygame.mixer.music.stop()
+                        return True
+                time.sleep(0.08)
+            return True
+        except Exception:
+            return False
+
+    def _speak_offline(self, text, my_gen):
+        for tool in ("espeak-ng", "espeak"):
+            if shutil.which(tool):
+                with self._lock:
+                    if my_gen != self._gen:
+                        return True
+                    try:
+                        self._proc = subprocess.Popen(
+                            [tool, "-v", "vi", "-s", "145", text],
+                            stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL,
+                        )
+                        proc = self._proc
+                    except Exception:
+                        continue
+                proc.wait()
+                with self._lock:
+                    if self._proc is proc:
+                        self._proc = None
+                return True
+        return False
+
+    def _run_worker(self, text, my_gen):
+        chunks = self._split_chunks(text)
+        played_any = False
+        tmp_files = []
+        try:
+            for chunk in chunks:
+                with self._lock:
+                    if my_gen != self._gen:
+                        return
+                try:
+                    q = urllib.parse.quote(chunk)
+                    url = f"https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q={q}"
+                    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                    with urllib.request.urlopen(req, timeout=6) as resp:
+                        audio = resp.read()
+                    fd, path = tempfile.mkstemp(prefix="robi_tts_", suffix=".mp3")
+                    os.close(fd)
+                    with open(path, "wb") as f:
+                        f.write(audio)
+                    tmp_files.append(path)
+                    if self._play_file(path, my_gen):
+                        played_any = True
+                    else:
+                        break
+                except Exception:
+                    break
+
+            if not played_any:
+                with self._lock:
+                    if my_gen != self._gen:
+                        return
+                if not self._speak_offline(text, my_gen):
+                    print("[TTS Pi4] Chưa phát được âm thanh (cài mpg123 hoặc espeak-ng trên Pi 4).")
+        finally:
+            for path in tmp_files:
+                try:
+                    os.remove(path)
+                except Exception:
+                    pass
+
+    def speak(self, text):
+        cleaned = self._clean_text(text)
+        if not cleaned:
+            return
+        with self._lock:
+            self._gen += 1
+            my_gen = self._gen
+            self._stop_current()
+        t = threading.Thread(target=self._run_worker, args=(cleaned, my_gen), daemon=True)
+        t.start()
+
+pi_speaker = PiSpeakerTTS()
+
+def speak_on_pi(text):
+    """Phát câu trả lời qua loa 3.5mm của Raspberry Pi 4 (chạy nền, mặc định luôn bật)."""
+    try:
+        pi_speaker.speak(text)
+    except Exception as e:
+        print(f"[TTS Pi4] Lỗi phát loa: {e}")
 
 # Đảm bảo in UTF-8 an toàn
 if sys.stdout and hasattr(sys.stdout, 'reconfigure'):
@@ -1073,6 +1260,7 @@ class RobiServerHandler(SimpleHTTPRequestHandler):
                 if ans:
                     robot_state["emotion"] = "happy"
                     nav_action = detect_nav_suggestion(user_msg, ans)
+                    speak_on_pi(ans)
                     self._send_json({"status": "success", "success": True, "reply": ans, "emotion": "happy", "navAction": nav_action})
                     return
 
@@ -1088,6 +1276,7 @@ class RobiServerHandler(SimpleHTTPRequestHandler):
                         if ans:
                             robot_state["emotion"] = "happy"
                             nav_action = detect_nav_suggestion(user_msg, ans)
+                            speak_on_pi(ans)
                             self._send_json({"status": "success", "success": True, "reply": ans, "emotion": "happy", "navAction": nav_action})
                             return
                 except Exception as e:
@@ -1097,6 +1286,7 @@ class RobiServerHandler(SimpleHTTPRequestHandler):
             res = generate_robi_reply(role, user_msg)
             robot_state["emotion"] = res.get("emotion", "happy")
             nav_action = detect_nav_suggestion(user_msg, res["reply"])
+            speak_on_pi(res["reply"])
             self._send_json({"status": "success", "success": True, "reply": res["reply"], "emotion": res["emotion"], "navAction": nav_action})
             return
 
