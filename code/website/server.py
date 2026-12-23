@@ -283,13 +283,7 @@ class PiSpeakerTTS:
                 return None, ""
 
     def precache(self, phrases):
-        """Tự tải model Piper (nếu đã cài piper) hoặc tạo sẵn cache MP3 Google TTS (nhanh, ổn định)."""
-        if self._piper_bin and not self._has_piper_ready():
-            self.ensure_piper_model_async()
-            return
-        if self._has_piper_ready():
-            return  # Piper offline không cần pre-cache!
-
+        """Tạo sẵn cache MP3 Google TTS (nhanh ~0.4s, 1 giọng duy nhất, ổn định) ở nền khi khởi động."""
         def _job():
             for raw in phrases:
                 while self._busy_live > 0:
@@ -298,7 +292,7 @@ class PiSpeakerTTS:
                 if not cleaned:
                     continue
                 for chunk in self._split_chunks(cleaned):
-                    self._synthesize_gtts_to_cache(chunk, timeout_sec=5.0)
+                    self._synthesize_gtts_to_cache(chunk, timeout_sec=4.0)
         threading.Thread(target=_job, daemon=True).start()
 
     def _speak_offline(self, text, my_gen):
@@ -328,11 +322,8 @@ class PiSpeakerTTS:
     def _run_worker(self, text, my_gen):
         self._busy_live += 1
         try:
-            # 1. Ưu tiên tuyệt đối Piper TTS offline (nhanh ~0.3s, 0 lỗi mạng, 1 giọng duy nhất)
-            if self._speak_piper(text, my_gen):
-                return
-
-            # 2. Fallback Google Translate TTS (nhanh, ổn định, 1 giọng duy nhất, có cache MP3)
+            # Ưu tiên Google Translate TTS (đo thực tế 370-750ms, 1 giọng duy nhất, có cache 0ms)
+            # Đã bỏ cold-start Piper CLI khỏi luồng chính vì mất >10s nạp ONNX trên CPU Pi 4
             chunks = self._split_chunks(text)
             played_any = False
             for chunk in chunks:
@@ -354,7 +345,7 @@ class PiSpeakerTTS:
                     if my_gen != self._gen:
                         return
                 if not self._speak_offline(text, my_gen):
-                    print("[TTS Pi4] Chưa phát được âm thanh (cài piper-tts hoặc mpv/mpg123 trên Pi 4).")
+                    print("[TTS Pi4] Chưa phát được âm thanh (cài mpv/mpg123 hoặc espeak-ng trên Pi 4).")
         finally:
             self._busy_live = max(0, self._busy_live - 1)
 
