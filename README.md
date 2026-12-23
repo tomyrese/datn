@@ -25,7 +25,7 @@ Hệ thống robot tự hành 4 bánh (**Bé Robi**) được xây dựng trên 
 
 - **Điều hướng tự hành & né vật cản:** Bám vạch bằng cảm biến hồng ngoại 3 kênh `TCRT5000`, tìm đường ngắn nhất bằng `BFS` trên đồ thị 4 trạm (*Quầy Lễ tân, Shop quần áo, Katinat, KFC*), đo khoảng cách hai bên bằng 2 cảm biến siêu âm `HC-SR04` (chạy trực tiếp mức logic `3.3V`, không cần cầu phân áp) và thực hiện chu trình né vật cản / né chai nước **7 pha hình thang**.
 - **Thị giác máy tính AI tiết kiệm pin:** Chạy mô hình lượng tử hoá **TFLite `EfficientDet-Lite0 INT8`** trực tiếp trên CPU Raspberry Pi 4 để phát hiện chai nước (kể cả chai nhựa trong suốt nhờ quét phóng to vùng giữa + `CLAHE`) và **chai xịt D-CHEM 450ml**; tự động tắt Camera (`0% CPU`) khi robot ở trạng thái chờ.
-- **Tương tác & Web Dashboard đa nền tảng:** Màn hình `OLED 1.3"` I²C hiển thị mã QR động để khách/nhân viên quét mở giao diện Web (`cổng 8080`), loa mini `3.5 mm` phát thông báo/giọng nói (`TTS`), phân quyền 3 vai trò (`guest`, `manager`, `admin`) và **Chatbox Bé Robi** tích hợp nhập giọng nói tiếng Việt (`vi-VN`) cùng 4 lớp bảo mật AI.
+- **Tương tác & Web Dashboard đa nền tảng:** Màn hình `OLED 1.3"` I²C hiển thị mã QR động để khách/nhân viên quét mở giao diện Web (`cổng 8080`), **loa Bluetooth JBL Go 4 (màu hồng, `4.2 W RMS`)** kết nối không dây trực tiếp với Raspberry Pi 4 để phát thông báo/giọng nói (`TTS`, mặc định luôn bật — ưu tiên `edge-tts` giọng nam `vi-VN-NamMinhNeural` tốc độ `+18%`, dự phòng Google TTS `1.22x` / `espeak-ng`), phân quyền 3 vai trò (`guest`, `manager`, `admin`) và **Chatbox Bé Robi** tích hợp nhập giọng nói tiếng Việt (`vi-VN`) cùng 4 lớp bảo mật AI.
 
 <p align="center">
   <img src="images/system_architecture.png" alt="Sơ đồ tổng thể kiến trúc hệ thống" width="760"><br>
@@ -76,7 +76,7 @@ Hệ thống robot tự hành 4 bánh (**Bé Robi**) được xây dựng trên 
 - **Bộ xử lý trung tâm:** Raspberry Pi 4 Model B (4GB RAM)
 - **Nguồn:** Pin Li-ion 3S2P `11.1V` (`5200 mAh`, `57.72 Wh`) + công tắc `10A` + cầu chì `7.5A` + mạch hạ áp Buck `XL4015` (`5.1V / 5A`)
 - **Truyền động:** 4 động cơ giảm tốc vàng TT (`3–6VDC`, `1:48`) + 2 mạch driver `TB6612FNG`
-- **Cảm biến & Ngoại vi:** 2× `HC-SR04` (`3.3V`), `TCRT5000` 3 kênh, `Pi Camera V1.3` (`OV5647` CSI), `OLED 1.3"` I²C (`SH1106`/`SSD1306`), loa mini `3.5 mm`
+- **Cảm biến & Ngoại vi:** 2× `HC-SR04` (`3.3V`), `TCRT5000` 3 kênh, `Pi Camera V1.3` (`OV5647` CSI), `OLED 1.3"` I²C (`SH1106`/`SSD1306`), **loa Bluetooth JBL Go 4 (màu hồng, Bluetooth `5.3`, `4.2 W RMS`, `IP67`, pin `7 giờ`)**
 
 <p align="center">
   <img src="images/pcb_schematic.png" alt="Sơ đồ nguyên lý Carrier Board KiCad" width="760"><br>
