@@ -97,7 +97,7 @@ class PiSpeakerTTS:
         players = []
         spd = f"{self._speed:.2f}"
         if shutil.which("mpv"):
-            cmd = ["mpv", "--no-video", "--really-quiet", "--audio-buffer=0.05"]
+            cmd = ["mpv", "--no-config", "--no-video", "--really-quiet", "--audio-buffer=0.05"]
             if apply_speed and abs(self._speed - 1.0) > 0.02:
                 cmd.append(f"--speed={spd}")
             cmd.append(mp3_path)
@@ -153,23 +153,23 @@ class PiSpeakerTTS:
         except Exception:
             return False
 
-    def _synthesize_edge_to_cache(self, text):
-        """Tổng hợp edge-tts trực tiếp trong tiến trình Python (không spawn CLI chậm) và lưu cache MP3."""
+    def _synthesize_edge_to_cache(self, text, timeout_sec=3.5):
+        """Tổng hợp edge-tts trong tiến trình Python có timeout chặt để không bao giờ bị treo delay lâu."""
         cpath = self._cache_path("edge", text)
         if os.path.exists(cpath) and os.path.getsize(cpath) > 0:
-            return cpath
+            return cpath, "edge-cache"
 
         tmp_path = cpath + f".{threading.get_ident()}.tmp"
         try:
             if self._edge_mod is not None:
                 async def _save():
                     comm = self._edge_mod.Communicate(text, self._edge_voice, rate=self._edge_rate)
-                    await comm.save(tmp_path)
+                    await asyncio.wait_for(comm.save(tmp_path), timeout=timeout_sec)
                 asyncio.run(_save())
             else:
                 edge_bin = shutil.which("edge-tts")
                 if not edge_bin:
-                    return None
+                    return None, ""
                 res = subprocess.run(
                     [
                         edge_bin,
@@ -180,76 +180,82 @@ class PiSpeakerTTS:
                     ],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
-                    timeout=12,
+                    timeout=timeout_sec + 1.0,
                 )
                 if res.returncode != 0:
-                    return None
+                    return None, ""
 
             if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
                 os.replace(tmp_path, cpath)
-                return cpath
-            return None
+                return cpath, "edge-tts"
+            return None, ""
         except Exception:
             try:
                 if os.path.exists(tmp_path):
                     os.remove(tmp_path)
             except Exception:
                 pass
-            return None
+            return None, ""
 
-    def _synthesize_gtts_to_cache(self, chunk):
+    def _synthesize_gtts_to_cache(self, chunk, timeout_sec=2.5):
         cpath = self._cache_path("gtts", chunk)
         if os.path.exists(cpath) and os.path.getsize(cpath) > 0:
-            return cpath
+            return cpath, "gtts-cache"
         tmp_path = cpath + f".{threading.get_ident()}.tmp"
         try:
             q = urllib.parse.quote(chunk)
             url = f"https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q={q}"
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=5) as resp:
+            with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
                 audio = resp.read()
             if not audio:
-                return None
+                return None, ""
             with open(tmp_path, "wb") as f:
                 f.write(audio)
             os.replace(tmp_path, cpath)
-            return cpath
+            return cpath, "gtts"
         except Exception:
             try:
                 if os.path.exists(tmp_path):
                     os.remove(tmp_path)
             except Exception:
                 pass
-            return None
+            return None, ""
 
     def _speak_edge_tts(self, text, my_gen):
-        """Ưu tiên cache MP3 có sẵn hoặc gọi in-process edge-tts để giảm tối đa độ trễ."""
-        cpath = self._synthesize_edge_to_cache(text)
+        """Ưu tiên cache MP3 có sẵn hoặc gọi in-process edge-tts (timeout 3.5s) để tránh delay kéo dài."""
+        t0 = time.monotonic()
+        cpath, src = self._synthesize_edge_to_cache(text, timeout_sec=3.5)
         if not cpath:
             return False
+        dt_ms = int((time.monotonic() - t0) * 1000)
+        print(f"[TTS Pi4] {src} ({dt_ms}ms)")
         with self._lock:
             if my_gen != self._gen:
                 return True
         return self._play_file(cpath, my_gen, apply_speed=False)
 
     def precache(self, phrases):
-        """Tạo sẵn cache MP3 ở nền khi khởi động server để mọi câu thông báo phát tức thì."""
+        """Tạo sẵn cache MP3 ở nền khi khởi động server (nhường ưu tiên khi có câu cần phát trực tiếp)."""
         def _job():
             for raw in phrases:
+                while getattr(self, "_busy_live", 0) > 0:
+                    time.sleep(0.25)
                 cleaned = self._clean_text(raw)
                 if not cleaned:
                     continue
                 if self._edge_mod is not None or shutil.which("edge-tts"):
-                    self._synthesize_edge_to_cache(cleaned)
+                    self._synthesize_edge_to_cache(cleaned, timeout_sec=6.0)
                 else:
                     for chunk in self._split_chunks(cleaned):
-                        self._synthesize_gtts_to_cache(chunk)
+                        self._synthesize_gtts_to_cache(chunk, timeout_sec=4.0)
         threading.Thread(target=_job, daemon=True).start()
 
     def _speak_offline(self, text, my_gen):
         espeak_speed = str(int(round(145 * self._speed)))
         for tool in ("espeak-ng", "espeak"):
             if shutil.which(tool):
+                print(f"[TTS Pi4] fallback offline ({tool})")
                 with self._lock:
                     if my_gen != self._gen:
                         return True
@@ -270,31 +276,44 @@ class PiSpeakerTTS:
         return False
 
     def _run_worker(self, text, my_gen):
-        # 1. Phát ngay nếu đã có file cache edge-tts hoặc in-process edge-tts thành công
-        if self._speak_edge_tts(text, my_gen):
-            return
+        self._busy_live = getattr(self, "_busy_live", 0) + 1
+        try:
+            # 0. Nếu đã có cache edge-tts thì phát ngay lập tức (<50ms)
+            edge_cache = self._cache_path("edge", text)
+            if os.path.exists(edge_cache) and os.path.getsize(edge_cache) > 0:
+                print("[TTS Pi4] edge-cache (0ms)")
+                self._play_file(edge_cache, my_gen, apply_speed=False)
+                return
 
-        # 2. Fallback Google Translate TTS (có cache MP3)
-        chunks = self._split_chunks(text)
-        played_any = False
-        for chunk in chunks:
-            with self._lock:
-                if my_gen != self._gen:
-                    return
-            cpath = self._synthesize_gtts_to_cache(chunk)
-            if not cpath:
-                break
-            if self._play_file(cpath, my_gen, apply_speed=True):
-                played_any = True
-            else:
-                break
+            # 1. Thử edge-tts với timeout chặt 3.5s
+            if self._speak_edge_tts(text, my_gen):
+                return
 
-        if not played_any:
-            with self._lock:
-                if my_gen != self._gen:
-                    return
-            if not self._speak_offline(text, my_gen):
-                print("[TTS Pi4] Chưa phát được âm thanh (cài mpv/mpg123 hoặc espeak-ng trên Pi 4).")
+            # 2. Fallback Google Translate TTS (có cache MP3, timeout 2.5s)
+            chunks = self._split_chunks(text)
+            played_any = False
+            for chunk in chunks:
+                with self._lock:
+                    if my_gen != self._gen:
+                        return
+                t0 = time.monotonic()
+                cpath, src = self._synthesize_gtts_to_cache(chunk, timeout_sec=2.5)
+                if not cpath:
+                    break
+                print(f"[TTS Pi4] {src} ({int((time.monotonic() - t0) * 1000)}ms)")
+                if self._play_file(cpath, my_gen, apply_speed=True):
+                    played_any = True
+                else:
+                    break
+
+            if not played_any:
+                with self._lock:
+                    if my_gen != self._gen:
+                        return
+                if not self._speak_offline(text, my_gen):
+                    print("[TTS Pi4] Chưa phát được âm thanh (cài mpv/mpg123 hoặc espeak-ng trên Pi 4).")
+        finally:
+            self._busy_live = max(0, getattr(self, "_busy_live", 1) - 1)
 
     def speak(self, text):
         cleaned = self._clean_text(text)
