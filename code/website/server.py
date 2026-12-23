@@ -365,8 +365,35 @@ robot_state = {
     "last_command_time": time.time()
 }
 
+STATION_VOICE_LABELS = {
+    "điểm chính": "Quầy Lễ tân",
+    "điểm phụ 1": "Katinat",
+    "điểm phụ 2": "KFC",
+    "điểm phụ 3": "Shop quần áo",
+    "quầy lễ tân": "Quầy Lễ tân",
+    "katinat": "Katinat",
+    "kfc": "KFC",
+    "shop quần áo": "Shop quần áo",
+}
+
+def _station_voice_name(raw_name):
+    s = str(raw_name or "").strip()
+    return STATION_VOICE_LABELS.get(s.lower(), s or "điểm đích")
+
+def _nav_log_callback(category, message, level="INFO"):
+    add_system_log(category, message, level)
+    if str(category or "").upper() == "HOÀN THÀNH" and "đã bám line an toàn tới đích:" in str(message or ""):
+        # Đồng bộ đơn giao hàng trước; nếu là chặng giao/lấy hàng thì hàm sync đã tự phát loa riêng
+        try:
+            handled_by_mission = sync_mission_workflow_with_navigator()
+        except Exception:
+            handled_by_mission = False
+        if not handled_by_mission:
+            target = str(message).split("đích:", 1)[-1].strip().rstrip("!.")
+            speak_on_pi(f"Bé Robi đã đến {_station_voice_name(target)} rồi ạ.")
+
 # Khởi động Bộ Điều Hướng Tự Hành Thời Gian Thực (50 Hz: Bám Line + Né Vật Cản + Khớp Ngã Rẽ)
-navigator = AutonomousNavigator(robot_hw, sonar_hw, line_hw, robot_state, log_callback=add_system_log) if AutonomousNavigator else None
+navigator = AutonomousNavigator(robot_hw, sonar_hw, line_hw, robot_state, log_callback=_nav_log_callback) if AutonomousNavigator else None
 
 
 class LiveCameraStreamer:
@@ -596,7 +623,7 @@ def save_json(filepath, data):
 def sync_mission_workflow_with_navigator():
     """Tự động cập nhật trạng thái đơn giao giữa các cửa hàng khi robot đến điểm lấy / điểm giao"""
     if not navigator:
-        return
+        return False
     missions = load_json(MISSIONS_FILE, [])
     changed = False
     nav_state = str(robot_state.get("nav_state", "IDLE")).upper()
@@ -607,6 +634,8 @@ def sync_mission_workflow_with_navigator():
         if st == "GOING_TO_PICKUP" and nav_state == "ARRIVED" and nav_target.lower() == str(m.get("store", "")).lower():
             m["status"] = "AT_PICKUP"
             changed = True
+            store_lbl = _station_voice_name(m.get("store", ""))
+            item_lbl = str(m.get("item") or "bưu phẩm").strip()
             add_system_log("GIAO HÀNG", f"Robot đã đến điểm lấy '{m.get('store')}' cho đơn #{m.get('id')}. Chờ nhân viên để bưu phẩm và bấm xác nhận.", "INFO")
             add_station_notification(
                 m.get("store", ""),
@@ -615,9 +644,13 @@ def sync_mission_workflow_with_navigator():
                 f"Đơn {m.get('id')} ({m.get('item')}): Vui lòng đặt bưu phẩm lên robot và bấm nút Xác nhận đã đặt.",
                 "warning",
             )
+            speak_on_pi(f"Bé Robi đã đến {store_lbl}. Vui lòng đặt bưu phẩm {item_lbl} lên robot và bấm xác nhận đi giao ạ.")
         elif st == "GOING_TO_DROPOFF" and nav_state == "ARRIVED" and nav_target.lower() == str(m.get("destination", "")).lower():
             m["status"] = "AT_DROPOFF"
             changed = True
+            dest_lbl = _station_voice_name(m.get("destination", ""))
+            store_lbl = _station_voice_name(m.get("store", ""))
+            item_lbl = str(m.get("item") or "bưu phẩm").strip()
             add_system_log("GIAO HÀNG", f"Robot đã đến điểm giao '{m.get('destination')}' cho đơn #{m.get('id')}. Chờ nhân viên nhận bưu phẩm.", "SUCCESS")
             add_station_notification(
                 m.get("destination", ""),
@@ -626,9 +659,11 @@ def sync_mission_workflow_with_navigator():
                 f"Đơn {m.get('id')} ({m.get('item')}) từ {m.get('store')}: Vui lòng lấy bưu phẩm và bấm Xác nhận đã nhận.",
                 "success",
             )
+            speak_on_pi(f"Bé Robi đã giao hàng đến {dest_lbl}. Vui lòng nhận bưu phẩm {item_lbl} từ {store_lbl} và bấm xác nhận đã nhận ạ.")
 
     if changed:
         save_json(MISSIONS_FILE, missions)
+    return changed
 
 
 active_sessions = load_json(SESSIONS_FILE, {})
@@ -1388,6 +1423,7 @@ class RobiServerHandler(SimpleHTTPRequestHandler):
                 nav_path = nav_res.get("path", [])
 
             robot_state["emotion"] = "happy"
+            speak_on_pi(f"Đã nhận bưu phẩm. Bé Robi bắt đầu giao hàng đến {_station_voice_name(dest_store)}.")
             add_system_log("GIAO HÀNG", f"Nhân viên đã để bưu phẩm đơn #{matched['id']} và xác nhận. Robot bắt đầu chạy tới '{dest_store}'.", "INFO")
             add_station_notification(
                 dest_store,
@@ -1437,6 +1473,7 @@ class RobiServerHandler(SimpleHTTPRequestHandler):
                 return_path = nav_res.get("path", [])
 
             robot_state["emotion"] = "laughing"
+            speak_on_pi("Đã giao hàng thành công. Bé Robi xin phép quay về Quầy Lễ tân ạ.")
             add_system_log("GIAO HÀNG", f"Đã nhận bưu phẩm đơn #{matched.get('id')} tại '{matched.get('destination')}'. Robot tự động quay đầu về lại Điểm chính.", "SUCCESS")
             add_station_notification(
                 matched.get("store", ""),
@@ -1527,6 +1564,7 @@ class RobiServerHandler(SimpleHTTPRequestHandler):
 
             add_system_log("GIAO HÀNG", f"Tạo đơn #{new_m['id']}: {store} → {destination} ({item}).", "INFO")
             if cur_m.get("status") != "AT_PICKUP":
+                speak_on_pi(f"Có đơn hàng mới. Bé Robi bắt đầu di chuyển đến {_station_voice_name(store)} để lấy hàng giao sang {_station_voice_name(destination)}.")
                 add_station_notification(
                     store,
                     new_m["id"],
@@ -1569,6 +1607,8 @@ class RobiServerHandler(SimpleHTTPRequestHandler):
                 target = body.get("target", "Điểm chính")
                 if navigator:
                     res = navigator.start_navigation(target, patrol=False)
+                    if res.get("success", True):
+                        speak_on_pi(f"Bé Robi bắt đầu dẫn đường đến {_station_voice_name(target)}.")
                     self._send_json({
                         "status": "ok",
                         "success": True,
@@ -1705,11 +1745,15 @@ class RobiServerHandler(SimpleHTTPRequestHandler):
 
             if body.get("patrol"):
                 res = navigator.start_patrol()
+                if res.get("success", True):
+                    speak_on_pi("Bé Robi bắt đầu tuần tra các điểm trạm.")
             else:
                 target = body.get("target", "Điểm chính")
                 robot_state["nav_state"] = "FOLLOW_LINE"
                 robot_state["target_store"] = target
                 res = navigator.start_navigation(target, patrol=False)
+                if res.get("success", True):
+                    speak_on_pi(f"Bé Robi bắt đầu dẫn đường đến {_station_voice_name(target)}. Xin mời anh chị đi theo em nhé.")
                 if not is_staff:
                     add_system_log("DẪN ĐƯỜNG", f"Khách hàng nhờ Bé Robi dẫn đường đến {target}.", "INFO")
             self._send_json(res)
